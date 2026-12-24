@@ -1,6 +1,9 @@
 package com.sonora.music
 
 import android.os.Bundle
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -14,6 +17,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -257,7 +261,8 @@ private fun SonoraApp(player: PreviewPlayer) {
                             }
                             val updatedFavorites = favoriteTracks
                             scope.launch(Dispatchers.IO) { favoritesStore.save(updatedFavorites) }
-                        }
+                        },
+                        onOpenYouTubeMusic = { openYouTubeMusic(context, track.title, track.artist) }
                     )
                 }
                 if (visibleTracks.isEmpty() && !loading) {
@@ -379,7 +384,8 @@ private fun TrackRow(
     active: Boolean,
     favorite: Boolean,
     onClick: () -> Unit,
-    onFavorite: () -> Unit
+    onFavorite: () -> Unit,
+    onOpenYouTubeMusic: () -> Unit
 ) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
@@ -393,6 +399,9 @@ private fun TrackRow(
         }
         IconButton(onClick = onFavorite) {
             Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = if (favorite) Lime else Muted)
+        }
+        IconButton(onClick = onOpenYouTubeMusic) {
+            Icon(Icons.Default.OpenInNew, contentDescription = "Open in YouTube Music", tint = Muted)
         }
         Icon(
             if (active) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -408,3 +417,18 @@ private fun formatTime(milliseconds: Int): String {
     return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
 }
 
+
+
+/**
+ * Opens the selected song's search page in the official YouTube Music app when installed.
+ * SONORA does not extract streams, download audio, or play YouTube content in the background.
+ */
+private fun openYouTubeMusic(context: Context, title: String, artist: String) {
+    val searchText = "$title $artist"
+    val uri = Uri.parse("https://music.youtube.com/search")
+        .buildUpon()
+        .appendQueryParameter("q", searchText)
+        .build()
+    val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+}
