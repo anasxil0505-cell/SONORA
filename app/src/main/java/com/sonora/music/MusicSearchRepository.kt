@@ -6,6 +6,7 @@ import java.net.URL
 import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * Searches Apple's public iTunes music catalog.
@@ -13,9 +14,23 @@ import kotlinx.coroutines.withContext
  * because the in-app player currently plays previews only.
  */
 object MusicSearchRepository {
+    private data class CachedResult(val savedAt: Long, val tracks: List<Track>)
+
+    private val cache = object : LinkedHashMap<String, CachedResult>(24, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedResult>?): Boolean =
+            size > MAX_CACHE_ENTRIES
+    }
+
     suspend fun search(rawQuery: String): List<Track> = withContext(Dispatchers.IO) {
         val term = rawQuery.trim()
         require(term.length >= 2) { "Search query is too short." }
+        val cacheKey = term.lowercase(Locale.ROOT)
+        val now = System.currentTimeMillis()
+        synchronized(cache) {
+            cache[cacheKey]?.takeIf { now - it.savedAt < CACHE_TTL_MS }?.let {
+                return@withContext it.tracks
+            }
+        }
 
         val encoded = URLEncoder.encode(term, "UTF-8")
         val endpoint = "https://itunes.apple.com/search?term=$encoded&media=music&entity=song&country=MA&limit=40"
@@ -70,9 +85,14 @@ object MusicSearchRepository {
                     )
                 )
             }
-            uniqueTracks.values.toList()
+            uniqueTracks.values.toList().also { result ->
+                synchronized(cache) { cache[cacheKey] = CachedResult(System.currentTimeMillis(), result) }
+            }
         } finally {
             connection.disconnect()
         }
     }
+
+    private const val MAX_CACHE_ENTRIES = 24
+    private const val CACHE_TTL_MS = 10 * 60 * 1000L
 }
