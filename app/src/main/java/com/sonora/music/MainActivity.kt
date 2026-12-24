@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -74,7 +75,10 @@ private fun SonoraApp(player: PreviewPlayer) {
     val recentSearches = remember { mutableStateListOf<String>() }
     val focusManager = LocalFocusManager.current
     var tab by remember { mutableStateOf("Home") }
-    val favorites = remember { mutableStateListOf<Long>() }
+    val context = LocalContext.current
+    val favoritesStore = remember(context) { FavoritesStore(context) }
+    var favoriteTracks by remember(context) { mutableStateOf(favoritesStore.load()) }
+    val favoriteIds = favoriteTracks.mapTo(hashSetOf()) { it.id }
     val playerState by player.state.collectAsState()
 
     LaunchedEffect(Unit) {
@@ -213,13 +217,13 @@ private fun SonoraApp(player: PreviewPlayer) {
                     Text("TRENDING PREVIEWS", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp, modifier = Modifier.padding(start = 20.dp, top = 24.dp, bottom = 10.dp))
                 }
                 else -> {
-                    Text("Your library", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(20.dp))
-                    Text("Your favorites on this device.", color = Muted, modifier = Modifier.padding(horizontal = 20.dp))
+                    Text("Your library", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 4.dp))
+                    Text("${favoriteTracks.size} saved songs · Stored on this device", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
                 }
             }
 
             val visibleTracks = when (tab) {
-                "Library" -> tracks.filter { favorites.contains(it.id) }
+                "Library" -> favoriteTracks
                 "Search" -> searchResults
                 else -> tracks
             }
@@ -241,11 +245,15 @@ private fun SonoraApp(player: PreviewPlayer) {
                     TrackRow(
                         track = track,
                         active = playerState.track?.id == track.id,
-                        favorite = favorites.contains(track.id),
+                        favorite = favoriteIds.contains(track.id),
                         onClick = { player.play(track) },
                         onFavorite = {
-                            if (favorites.contains(track.id)) favorites.remove(track.id)
-                            else favorites.add(track.id)
+                            favoriteTracks = if (favoriteIds.contains(track.id)) {
+                                favoriteTracks.filterNot { it.id == track.id }
+                            } else {
+                                listOf(track) + favoriteTracks
+                            }
+                            favoritesStore.save(favoriteTracks)
                         }
                     )
                 }
@@ -253,7 +261,7 @@ private fun SonoraApp(player: PreviewPlayer) {
                     item {
                         Text(
                             when (tab) {
-                                "Library" -> "Your favorites will appear here."
+                                "Library" -> "No saved songs yet. Tap the heart on any song to add it here."
                                 "Search" -> if (query.trim().length >= 2 && !loading && error == null) "No songs found. Try another title or artist." else "Search for songs and artists."
                                 else -> "No music available right now."
                             },
