@@ -1,4 +1,6 @@
-package com.sonora.music
+package com.sonora.music.data
+
+import com.sonora.music.model.Track
 
 import org.json.JSONObject
 import java.net.HttpURLConnection

@@ -1,4 +1,6 @@
-package com.sonora.music
+package com.sonora.music.data
+
+import com.sonora.music.model.Track
 
 import android.content.Context
 import org.json.JSONArray

@@ -2,7 +2,7 @@ package com.sonora.music.player
 
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import com.sonora.music.Track
+import com.sonora.music.model.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
