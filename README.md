@@ -7,7 +7,9 @@ Android-only music discovery and preview player built with Kotlin and Jetpack Co
 - Search via Apple's public iTunes Search API.
 - Album artwork, artist and album metadata.
 - Plays preview URLs supplied by the catalog (short previews, not full tracks).
-- Local in-memory favorites and a compact now-playing bar.
+- Local favorites and a compact now-playing bar.
+- Official Spotify search handoff (playback remains in Spotify).
+- Official YouTube Music search handoff (playback remains in YouTube Music).
 - Dark interface with lime accents.
 
 ## Audio rights
@@ -19,5 +21,5 @@ Open this repository in Android Studio with JDK 17 and Android SDK 35, then run 
 ## Roadmap
 - Persistent library and playlists (Room/DataStore).
 - Android media session and background playback controls.
-- Licensed full-track provider integrations.
+- Licensed full-track provider integrations; external-service handoffs do not grant SONORA access to protected audio streams.
 - Offline downloads only for content whose provider explicitly permits storage.
