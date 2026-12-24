@@ -1,6 +1,9 @@
 package com.sonora.music
 
 import android.os.Bundle
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -14,9 +17,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
@@ -32,6 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.sonora.music.data.FavoritesStore
+import com.sonora.music.data.MusicSearchRepository
+import com.sonora.music.model.Track
 import com.sonora.music.player.PreviewPlayer
 import com.sonora.music.player.PlayerUiState
 import kotlinx.coroutines.delay
@@ -43,15 +51,6 @@ private val Ink = Color(0xFF101114)
 private val Panel = Color(0xFF1B1D22)
 private val Lime = Color(0xFFB8F36B)
 private val Muted = Color(0xFF9B9DA5)
-
-data class Track(
-    val id: Long,
-    val title: String,
-    val artist: String,
-    val artwork: String,
-    val preview: String,
-    val album: String
-)
 
 class MainActivity : ComponentActivity() {
     private val previewPlayer = PreviewPlayer()
@@ -263,7 +262,9 @@ private fun SonoraApp(player: PreviewPlayer) {
                             }
                             val updatedFavorites = favoriteTracks
                             scope.launch(Dispatchers.IO) { favoritesStore.save(updatedFavorites) }
-                        }
+                        },
+                        onOpenYouTubeMusic = { openYouTubeMusic(context, track.title, track.artist) },
+                        onOpenSpotify = { openSpotifySearch(context, track.title, track.artist) }
                     )
                 }
                 if (visibleTracks.isEmpty() && !loading) {
@@ -385,7 +386,9 @@ private fun TrackRow(
     active: Boolean,
     favorite: Boolean,
     onClick: () -> Unit,
-    onFavorite: () -> Unit
+    onFavorite: () -> Unit,
+    onOpenYouTubeMusic: () -> Unit,
+    onOpenSpotify: () -> Unit
 ) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
@@ -399,6 +402,12 @@ private fun TrackRow(
         }
         IconButton(onClick = onFavorite) {
             Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = if (favorite) Lime else Muted)
+        }
+        IconButton(onClick = onOpenSpotify) {
+            Icon(Icons.Default.MusicNote, contentDescription = "Search in Spotify", tint = Muted)
+        }
+        IconButton(onClick = onOpenYouTubeMusic) {
+            Icon(Icons.Default.OpenInNew, contentDescription = "Open in YouTube Music", tint = Muted)
         }
         Icon(
             if (active) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -414,3 +423,35 @@ private fun formatTime(milliseconds: Int): String {
     return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
 }
 
+
+
+/**
+ * Opens the selected song's search page in the official YouTube Music app when installed.
+ * SONORA does not extract streams, download audio, or play YouTube content in the background.
+ */
+private fun openYouTubeMusic(context: Context, title: String, artist: String) {
+    val searchText = "$title $artist"
+    val uri = Uri.parse("https://music.youtube.com/search")
+        .buildUpon()
+        .appendQueryParameter("q", searchText)
+        .build()
+    val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+}
+
+
+/**
+ * Opens Spotify's official search deep link.
+ * Falls back to Spotify web search when the app is unavailable.
+ * Playback remains in Spotify and follows the user's account entitlements.
+ */
+private fun openSpotifySearch(context: Context, title: String, artist: String) {
+    val searchText = "$title $artist"
+    val appUri = Uri.parse("spotify:search:${Uri.encode(searchText)}")
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, appUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: android.content.ActivityNotFoundException) {
+        val webUri = Uri.parse("https://open.spotify.com/search/${Uri.encode(searchText)}")
+        context.startActivity(Intent(Intent.ACTION_VIEW, webUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
