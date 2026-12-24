@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
@@ -262,7 +263,8 @@ private fun SonoraApp(player: PreviewPlayer) {
                             val updatedFavorites = favoriteTracks
                             scope.launch(Dispatchers.IO) { favoritesStore.save(updatedFavorites) }
                         },
-                        onOpenYouTubeMusic = { openYouTubeMusic(context, track.title, track.artist) }
+                        onOpenYouTubeMusic = { openYouTubeMusic(context, track.title, track.artist) },
+                        onOpenSpotify = { openSpotifySearch(context, track.title, track.artist) }
                     )
                 }
                 if (visibleTracks.isEmpty() && !loading) {
@@ -385,7 +387,8 @@ private fun TrackRow(
     favorite: Boolean,
     onClick: () -> Unit,
     onFavorite: () -> Unit,
-    onOpenYouTubeMusic: () -> Unit
+    onOpenYouTubeMusic: () -> Unit,
+    onOpenSpotify: () -> Unit
 ) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
@@ -399,6 +402,9 @@ private fun TrackRow(
         }
         IconButton(onClick = onFavorite) {
             Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = if (favorite) Lime else Muted)
+        }
+        IconButton(onClick = onOpenSpotify) {
+            Icon(Icons.Default.MusicNote, contentDescription = "Search in Spotify", tint = Muted)
         }
         IconButton(onClick = onOpenYouTubeMusic) {
             Icon(Icons.Default.OpenInNew, contentDescription = "Open in YouTube Music", tint = Muted)
@@ -431,4 +437,22 @@ private fun openYouTubeMusic(context: Context, title: String, artist: String) {
         .build()
     val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(intent)
+}
+
+
+/**
+ * Opens a Spotify search for the selected track using Spotify's official app link.
+ * If Spotify is not installed, falls back to Spotify's public web search.
+ * Playback remains in Spotify and is subject to the user's Spotify account and app.
+ */
+private fun openSpotifySearch(context: Context, title: String, artist: String) {
+    val searchText = "$title $artist"
+    val appUri = Uri.parse("spotify:search:${Uri.encode(searchText)}")
+    val appIntent = Intent(Intent.ACTION_VIEW, appUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(appIntent)
+    } catch (_: android.content.ActivityNotFoundException) {
+        val webUri = Uri.parse("https://open.spotify.com/search/${Uri.encode(searchText)}")
+        context.startActivity(Intent(Intent.ACTION_VIEW, webUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
 }
