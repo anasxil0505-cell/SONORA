@@ -32,6 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.sonora.music.data.FavoritesStore
+import com.sonora.music.data.MusicSearchRepository
+import com.sonora.music.model.Track
 import com.sonora.music.player.PreviewPlayer
 import com.sonora.music.player.PlayerUiState
 import kotlinx.coroutines.delay
@@ -43,15 +46,6 @@ private val Ink = Color(0xFF101114)
 private val Panel = Color(0xFF1B1D22)
 private val Lime = Color(0xFFB8F36B)
 private val Muted = Color(0xFF9B9DA5)
-
-data class Track(
-    val id: Long,
-    val title: String,
-    val artist: String,
-    val artwork: String,
-    val preview: String,
-    val album: String
-)
 
 class MainActivity : ComponentActivity() {
     private val previewPlayer = PreviewPlayer()
