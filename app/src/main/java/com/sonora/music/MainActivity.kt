@@ -35,6 +35,9 @@ import coil.compose.AsyncImage
 import com.sonora.music.player.PreviewPlayer
 import com.sonora.music.player.PlayerUiState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val Ink = Color(0xFF101114)
 private val Panel = Color(0xFF1B1D22)
@@ -77,8 +80,13 @@ private fun SonoraApp(player: PreviewPlayer) {
     var tab by remember { mutableStateOf("Home") }
     val context = LocalContext.current
     val favoritesStore = remember(context) { FavoritesStore(context) }
-    var favoriteTracks by remember(context) { mutableStateOf(favoritesStore.load()) }
-    val favoriteIds = favoriteTracks.mapTo(hashSetOf()) { it.id }
+    val scope = rememberCoroutineScope()
+    var favoriteTracks by remember(context) { mutableStateOf<List<Track>>(emptyList()) }
+    val favoriteIds = remember(favoriteTracks) { favoriteTracks.mapTo(hashSetOf()) { it.id } }
+
+    LaunchedEffect(favoritesStore) {
+        favoriteTracks = withContext(Dispatchers.IO) { favoritesStore.load() }
+    }
     val playerState by player.state.collectAsState()
 
     LaunchedEffect(Unit) {
@@ -241,7 +249,7 @@ private fun SonoraApp(player: PreviewPlayer) {
                 Modifier.weight(1f),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)
             ) {
-                items(visibleTracks, key = { it.id }) { track ->
+                items(visibleTracks, key = { it.id }, contentType = { "track" }) { track ->
                     TrackRow(
                         track = track,
                         active = playerState.track?.id == track.id,
@@ -253,7 +261,8 @@ private fun SonoraApp(player: PreviewPlayer) {
                             } else {
                                 listOf(track) + favoriteTracks
                             }
-                            favoritesStore.save(favoriteTracks)
+                            val updatedFavorites = favoriteTracks
+                            scope.launch(Dispatchers.IO) { favoritesStore.save(updatedFavorites) }
                         }
                     )
                 }
