@@ -1,0 +1,28 @@
+feature,area,priority,original,clone,notes
+Home discovery and personalized sections,discovery,must,yes,no,Use SONORA data and lawful catalog metadata
+Browse genres and moods,discovery,must,yes,no,Curated or provider-supplied metadata
+Search tracks artists albums playlists,search,must,yes,no,Current implementation searches tracks only
+Search suggestions and recent searches,search,should,yes,no,Current recent searches are process-local
+Artist detail and discography,catalog,must,yes,no,Requires authorized catalog metadata
+Album detail and track listing,catalog,must,yes,no,Requires authorized catalog metadata
+Full track playback,player,must,yes,no,Requires provider SDK/API and playback rights in Morocco
+Full-screen now playing,player,must,yes,no,Current app only has mini-player
+Background playback and lock-screen controls,player,must,yes,no,Implement Android MediaSession and foreground service
+Play queue and reorder,player,must,yes,no,Not implemented
+Create edit and delete playlists,library,must,yes,no,Persist locally first
+Save tracks albums and artists,library,must,yes,no,Current favorites only save tracks
+Library filters and sorting,library,should,yes,no,Tracks albums artists playlists
+Shuffle and repeat,player,should,yes,no,Needs queue-aware playback engine
+Lyrics,player,should,yes,no,Only where provider grants display rights
+Audio quality controls,settings,should,yes,no,Expose only provider-supported quality levels
+Offline downloads,offline,should,yes,skip,Skip unless provider explicitly grants offline storage rights
+Account sign-in and cloud sync,account,should,yes,no,Optional; local-first use remains possible
+Data saver and cache management,settings,should,yes,no,Do not promise savings beyond implementation
+Listening history and recently played,discovery,should,yes,no,Store locally or with user consent
+Artist follow,library,could,yes,no,Requires provider metadata and persistent library
+Radio and smart recommendations,discovery,could,yes,no,Build independent recommendations from available metadata
+Cross-device playback control,social,could,yes,skip,Spotify Connect network is proprietary; only authorized alternatives
+Collaborative listening sessions,social,could,yes,skip,Jam infrastructure and rights are not reusable
+Podcast and audiobook catalogue,catalog,could,yes,skip,Separate provider rights and scope
+Spotify logo name colors and exact copy,branding,skip,yes,skip,Protected identity; SONORA keeps its own brand
+Spotify catalogue audio and Premium bypass,licensing,skip,yes,skip,No scraping DRM circumvention or unlicensed copying

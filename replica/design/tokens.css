@@ -1,0 +1,19 @@
+:root {
+  --sonora-bg: #101114;
+  --sonora-surface: #1B1D22;
+  --sonora-surface-elevated: #252830;
+  --sonora-surface-variant: #30343D;
+  --sonora-border: #3B3F49;
+  --sonora-text: #FFFFFF;
+  --sonora-text-secondary: #B5B8C1;
+  --sonora-text-muted: #9296A1;
+  --sonora-accent: #B8F36B;
+  --sonora-on-accent: #101114;
+  --sonora-danger: #FF8A80;
+  --sonora-success: #B8F36B;
+  --sonora-warning: #FFD166;
+  --sonora-radius-sm: 8px;
+  --sonora-radius-md: 14px;
+  --sonora-radius-lg: 20px;
+  --sonora-space-unit: 4px;
+}

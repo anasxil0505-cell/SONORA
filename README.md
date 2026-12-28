@@ -8,6 +8,8 @@ Android-only music discovery and preview player built with Kotlin and Jetpack Co
 - Album artwork, artist and album metadata.
 - Plays preview URLs supplied by the catalog (short previews, not full tracks).
 - Local in-memory favorites and a compact now-playing bar.
+- Official Spotify search handoff; playback stays in Spotify.
+- Official YouTube Music search handoff; playback stays in YouTube Music.
 - Dark interface with lime accents.
 
 ## Audio rights
